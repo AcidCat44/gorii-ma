@@ -13,7 +13,11 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Fetch the map from the base release
-        run: curl -fL -o map.glb https://github.com/AcidCat44/gorii-ma/releases/download/base/map.glb
+        uses: robinraju/release-downloader@v1
+        with:
+          tag: base
+          fileName: map.glb
+          out-file-path: .
 
       - name: Export the Quest APK
         run: |
