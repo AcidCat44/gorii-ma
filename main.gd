@@ -1,5 +1,5 @@
 extends Node3D
-# Claude Tag, stripped down: the player, their movement, and a flat baseplate.
+# Claude Tag, stripped down: the player, their movement, and the map.
 # Push off the ground with your hands to move.
 
 const Cats := preload("res://cats.gd")
@@ -8,7 +8,8 @@ const ARM_LENGTH := 1.4
 const HAND_RADIUS := 0.08
 const MAX_SPEED := 7.5
 const LAUNCH := 1.15
-const PLATE_SIZE := 200.0
+const MAP_PATH := "res://map.glb"
+# where you spawn, in map.glb coordinates (the stump). Placeholder until the stump is located.
 const SPAWN := Vector3(0, 0.75, 0)
 const FALL_LIMIT := -50.0
 const MY_COLOUR := Color(0.85, 0.47, 0.34)
@@ -43,7 +44,7 @@ func _ready() -> void:
 		Engine.physics_ticks_per_second = 72
 	skin = Cats.fur_material(MY_COLOUR)
 	_build_light()
-	_build_baseplate()
+	_build_map()
 	_build_player()
 
 
@@ -61,26 +62,21 @@ func _build_light() -> void:
 	add_child(world)
 
 
-func _build_baseplate() -> void:
-	var size := Vector3(PLATE_SIZE, 1.0, PLATE_SIZE)
-	var body := StaticBody3D.new()
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = size
-	collision.shape = shape
-	collision.position = Vector3(0, -0.5, 0)
-	body.add_child(collision)
-	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = size
-	mesh.mesh = box
-	mesh.position = collision.position
-	var floor_mat := StandardMaterial3D.new()
-	floor_mat.albedo_color = Color(0.55, 0.6, 0.55)
-	floor_mat.roughness = 1.0
-	mesh.material_override = floor_mat
-	body.add_child(mesh)
-	add_child(body)
+func _build_map() -> void:
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	var err := doc.append_from_file(MAP_PATH, state)
+	if err != OK:
+		push_error("Could not load %s (error %d)" % [MAP_PATH, err])
+		return
+	var scene := doc.generate_scene(state) as Node3D
+	if scene == null:
+		push_error("%s has no scene" % MAP_PATH)
+		return
+	add_child(scene)
+	# every piece of the map is solid, so hands can plant on any of it
+	for node in scene.find_children("*", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).create_trimesh_body()
 
 
 func _build_player() -> void:
