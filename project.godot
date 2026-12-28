@@ -1,0 +1,22 @@
+config_version=5
+
+[application]
+config/name="Claude Tag"
+config/icon="res://gameicon.png"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.6", "Mobile")
+
+[audio]
+
+driver/enable_input=true
+
+[rendering]
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+
+[xr]
+openxr/enabled=true
+openxr/extensions/hand_tracking=true
+openxr/extensions/hand_tracking_unobstructed_data_source=true
+openxr/extensions/hand_tracking_controller_data_source=true
+shaders/enabled=true
